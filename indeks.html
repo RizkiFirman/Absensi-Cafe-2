@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Absensi Karyawan</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+        .form-container { background-color: #fff; padding: 25px 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; margin-bottom: 25px; color: #1c1e21; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #606770; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #dddfe2; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .button-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { width: 100%; padding: 14px; border: none; border-radius: 6px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s, transform 0.1s; }
+        button:active { transform: scale(0.98); }
+        #btn-checkin { background-color: #42b72a; }
+        #btn-checkin:hover { background-color: #36a420; }
+        #btn-checkout { background-color: #fa3e3e; }
+        #btn-checkout:hover { background-color: #e33030; }
+        button:disabled { background-color: #9ea2a8; cursor: not-allowed; }
+        #message { text-align: center; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Absensi Karyawan</h2>
+        <form id="attendanceForm">
+            <input type="hidden" name="TipeAbsen" id="tipeAbsen">
+
+            <div class="form-group">
+                <label for="tanggal">Tanggal</label>
+                <input type="date" id="tanggal" name="Tanggal" readonly required>
+            </div>
+            <div class="form-group">
+                <label for="nama">Nama Karyawan</label>
+                <select id="nama" name="Nama" required>
+                    <option value="">-- Pilih Nama --</option>
+                    <option value="Andi">Aan</option>
+                    <option value="Andi">Lina</option>
+                    <option value="Andi">Ani</option>
+                    <option value="Andi">Erpan</option>
+                    <option value="Andi">Elin</option>
+                    <option value="Andi">Hardi</option>
+                    <option value="Andi">Babah</option>
+                    <option value="Andi">Tari</option>
+                    <option value="Bunga">Hari</option>
+                    <option value="Cahyo">Imron</option>
+                    <option value="Dewi">Entay</option>
+                    <option value="Andi">Dedi</option>
+                    </select>
+            </div>
+            <div class="form-group">
+                <label for="shift">Shift</label>
+                <select id="shift" name="Shift" required>
+                    <option value="Pagi">Pagi</option>
+                    <option value="Malam">Malam</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button type="submit" id="btn-checkin" onclick="document.getElementById('tipeAbsen').value = 'Check-in';">Check-in</button>
+                <button type="submit" id="btn-checkout" onclick="document.getElementById('tipeAbsen').value = 'Check-out';">Check-out</button>
+            </div>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        // === BAGIAN YANG PERLU ANDA EDIT ===
+        const scriptURL 'https://script.google.com/macros/s/AKfycbzbgW4THk1oduXmTdZrYMat96x629dRHGgPsqz1D8gUGwI87T-uYl8EeCs57LyvmO1i/exec';
+        // ===================================
+
+        const form = document.getElementById('attendanceForm');
+        const messageEl = document.getElementById('message');
+        const checkinBtn = document.getElementById('btn-checkin');
+        const checkoutBtn = document.getElementById('btn-checkout');
+
+        // Set tanggal hari ini
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        document.getElementById('tanggal').value = `${year}-${month}-${day}`;
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Tampilkan status loading
+            messageEl.textContent = "Mengirim data...";
+            messageEl.style.color = 'gray';
+            checkinBtn.disabled = true;
+            checkoutBtn.disabled = true;
+
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+                .then(response => response.json())
+                .then(data => {
+                    if(data.result === 'success') {
+                        messageEl.textContent = "Absensi berhasil direkam!";
+                        messageEl.style.color = 'green';
+                        form.reset();
+                        // Setel ulang tanggal setelah reset
+                        document.getElementById('tanggal').value = `${year}-${month}-${day}`;
+                    } else {
+                        throw new Error(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error!', error.message);
+                    messageEl.textContent = 'Gagal! Terjadi kesalahan.';
+                    messageEl.style.color = 'red';
+                })
+                .finally(() => {
+                    // Aktifkan kembali tombol setelah 2 detik
+                    setTimeout(() => {
+                        messageEl.textContent = "";
+                        checkinBtn.disabled = false;
+                        checkoutBtn.disabled = false;
+                    }, 2000);
+                });
+        });
+    </script>
+</body>
+</html>
